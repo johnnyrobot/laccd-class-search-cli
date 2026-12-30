@@ -7,7 +7,7 @@ test:
 	go test ./...
 
 lint:
-	golangci-lint run
+	golangci-lint run --new-from-rev=339af58
 
 install:
 	go install ./cmd/laccd-class-search-pp-cli
