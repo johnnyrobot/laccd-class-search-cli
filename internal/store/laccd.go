@@ -121,37 +121,6 @@ func (s *Store) UpsertSectionDetail(d SectionDetailRow) error {
 	return nil
 }
 
-// GetSectionDetail returns the stored detail for a section, or ok=false when
-// none has been fetched yet.
-func (s *Store) GetSectionDetail(classNbr string) (SectionDetailRow, bool, error) {
-	var d SectionDetailRow
-	var fetched sql.NullString
-	var units, mode, status sql.NullString
-	var cap, enr, avail, wcap, wtot sql.NullInt64
-	err := s.db.QueryRow(
-		`SELECT class_nbr, enrollment_capacity, enrolled, available_seats, waitlist_capacity, waitlist_total, units, instruction_mode, status, fetched_at
-		 FROM section_detail WHERE class_nbr = ?`, classNbr,
-	).Scan(&d.ClassNbr, &cap, &enr, &avail, &wcap, &wtot, &units, &mode, &status, &fetched)
-	if err == sql.ErrNoRows {
-		return d, false, nil
-	}
-	if err != nil {
-		return d, false, err
-	}
-	d.EnrollCap = int(cap.Int64)
-	d.Enrolled = int(enr.Int64)
-	d.AvailableSeats = int(avail.Int64)
-	d.WaitlistCap = int(wcap.Int64)
-	d.WaitlistTotal = int(wtot.Int64)
-	d.Units = units.String
-	d.InstructionMode = mode.String
-	d.Status = status.String
-	if fetched.Valid {
-		d.FetchedAt, _ = time.Parse(time.RFC3339, fetched.String)
-	}
-	return d, true, nil
-}
-
 // AddSeatSnapshot appends a status/seats observation for a section.
 func (s *Store) AddSeatSnapshot(snap SeatSnapshot) error {
 	s.writeMu.Lock()
