@@ -122,37 +122,6 @@ func ReadFileWithLegacyFallback(primary, legacy string) ([]byte, string, error) 
 	return data, legacy, nil
 }
 
-func AtomicWritePrivateFile(path string, data []byte, fileMode, dirMode os.FileMode) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, dirMode); err != nil {
-		return fmt.Errorf("creating private file dir: %w", err)
-	}
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".*.tmp")
-	if err != nil {
-		return fmt.Errorf("creating temporary private file: %w", err)
-	}
-	tmpPath := tmp.Name()
-	if err := tmp.Chmod(fileMode); err != nil {
-		tmp.Close()
-		_ = os.Remove(tmpPath)
-		return fmt.Errorf("securing temporary private file: %w", err)
-	}
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		_ = os.Remove(tmpPath)
-		return fmt.Errorf("writing temporary private file: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		_ = os.Remove(tmpPath)
-		return fmt.Errorf("closing temporary private file: %w", err)
-	}
-	if err := os.Rename(tmpPath, path); err != nil {
-		_ = os.Remove(tmpPath)
-		return fmt.Errorf("publishing private file: %w", err)
-	}
-	return nil
-}
-
 func KindDir(kind PathKind) (string, error) {
 	resolution, err := ResolveKindDir(kind)
 	if err != nil {

@@ -363,27 +363,6 @@ func ParseSubjects(html string) []Subject {
 	return out
 }
 
-// ParseHiddenInputs collects every hidden form field on a page into a map,
-// keyed by name. Used to thread ICSID/ICStateNum and the rest of the form
-// state into a section-detail ICAction POST.
-func ParseHiddenInputs(html string) map[string]string {
-	out := map[string]string{}
-	nameRE := regexp.MustCompile(`name='([^']*)'`)
-	valRE := regexp.MustCompile(`value='([^']*)'`)
-	for _, tag := range hiddenRE.FindAllString(html, -1) {
-		nm := nameRE.FindStringSubmatch(tag)
-		if nm == nil {
-			continue
-		}
-		val := ""
-		if vm := valRE.FindStringSubmatch(tag); vm != nil {
-			val = vm[1]
-		}
-		out[nm[1]] = val
-	}
-	return out
-}
-
 // ClassNbrFieldIndex returns the MTG_CLASS_NBR$N field name for the row whose
 // rendered value equals classNbr, so the detail POST can set ICAction to it.
 func ClassNbrFieldIndex(html, classNbr string) (string, bool) {

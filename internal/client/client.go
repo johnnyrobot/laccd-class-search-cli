@@ -38,21 +38,6 @@ type Client struct {
 	lastContentType string
 }
 
-// RequestBaseURL returns the base URL used for requests.
-// Novel commands that build request URLs by hand should use this instead of
-// concatenating c.BaseURL directly.
-func (c *Client) RequestBaseURL() string {
-	return c.BaseURL
-}
-
-// LastContentType returns the last response Content-Type observed by this client.
-func (c *Client) LastContentType() string {
-	if c == nil {
-		return ""
-	}
-	return c.lastContentType
-}
-
 // APIError carries HTTP status information for structured exit codes.
 type APIError struct {
 	Method     string
@@ -153,11 +138,6 @@ func New(cfg *config.Config, timeout time.Duration, rateLimit float64) *Client {
 	return c
 }
 
-// RateLimit returns the current effective rate limit in req/s. Returns 0 if disabled.
-func (c *Client) RateLimit() float64 {
-	return c.limiter.Rate()
-}
-
 func (c *Client) Get(ctx context.Context, path string, params map[string]string) (json.RawMessage, error) {
 	return c.GetWithHeaders(ctx, path, params, nil)
 }
@@ -177,31 +157,6 @@ func (c *Client) GetWithHeaders(ctx context.Context, path string, params map[str
 	}
 	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
 	if err == nil && cacheEnabled {
-		c.writeCache(path, params, result, c.lastContentType)
-	}
-	return result, err
-}
-
-// GetNoCache issues a GET that bypasses the cache read for this call only,
-// then refreshes the cache with the fresh response on success. Use for
-// polling-until-terminal patterns where every call must reflect current
-// server state; the same (path, params) pair returning a stale
-// "in-progress" snapshot from cache would lock the poll loop on the
-// initial response. Writing-back on success means subsequent c.Get calls
-// (e.g. a follow-up `... get <id>` after WaitForJob returns) see the
-// terminal value, not the stale non-terminal snapshot left behind by the
-// first poll.
-func (c *Client) GetNoCache(ctx context.Context, path string, params map[string]string) (json.RawMessage, error) {
-	return c.GetWithHeadersNoCache(ctx, path, params, nil)
-}
-
-// GetWithHeadersNoCache is GetWithHeaders that skips the cache read but still
-// writes cacheable fresh responses on success. See GetNoCache for when to
-// prefer this over Get/GetWithHeaders.
-func (c *Client) GetWithHeadersNoCache(ctx context.Context, path string, params map[string]string, headers map[string]string) (json.RawMessage, error) {
-	binaryResponse := c.wantsBinaryResponse(headers)
-	result, _, err := c.do(ctx, "GET", path, params, nil, headers)
-	if err == nil && c.responseCacheEnabled(binaryResponse) {
 		c.writeCache(path, params, result, c.lastContentType)
 	}
 	return result, err
@@ -241,11 +196,6 @@ func binaryResponseHeaderValue(headers map[string]string) (bool, bool) {
 
 func (c *Client) validateCachedRequestAuth(ctx context.Context) error {
 	return nil
-}
-
-func (c *Client) ProbeGet(ctx context.Context, path string) (int, error) {
-	_, status, err := c.do(ctx, "GET", path, nil, nil, nil)
-	return status, err
 }
 
 func (c *Client) cacheKey(path string, params map[string]string) string {
@@ -340,10 +290,6 @@ func (c *Client) PostWithParams(ctx context.Context, path string, params map[str
 	return c.do(ctx, "POST", path, params, body, nil)
 }
 
-func (c *Client) PostWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "POST", path, nil, body, headers)
-}
-
 func (c *Client) PostWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
 	return c.do(ctx, "POST", path, params, body, headers)
 }
@@ -363,64 +309,24 @@ func (c *Client) PostQueryWithParamsAndHeaders(ctx context.Context, path string,
 	return c.doRead(ctx, "POST", path, params, body, headers)
 }
 
-func (c *Client) Delete(ctx context.Context, path string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, nil, nil)
-}
-
 func (c *Client) DeleteWithParams(ctx context.Context, path string, params map[string]string) (json.RawMessage, int, error) {
 	return c.do(ctx, "DELETE", path, params, nil, nil)
-}
-
-func (c *Client) DeleteWithBody(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, body, nil)
-}
-
-func (c *Client) DeleteWithParamsAndBody(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, params, body, nil)
-}
-
-func (c *Client) DeleteWithHeaders(ctx context.Context, path string, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, nil, headers)
 }
 
 func (c *Client) DeleteWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, headers map[string]string) (json.RawMessage, int, error) {
 	return c.do(ctx, "DELETE", path, params, nil, headers)
 }
 
-func (c *Client) DeleteWithBodyAndHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, body, headers)
-}
-
-func (c *Client) DeleteWithParamsAndBodyAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, params, body, headers)
-}
-
-func (c *Client) Put(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "PUT", path, nil, body, nil)
-}
-
 func (c *Client) PutWithParams(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
 	return c.do(ctx, "PUT", path, params, body, nil)
-}
-
-func (c *Client) PutWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PUT", path, nil, body, headers)
 }
 
 func (c *Client) PutWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
 	return c.do(ctx, "PUT", path, params, body, headers)
 }
 
-func (c *Client) Patch(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, nil, body, nil)
-}
-
 func (c *Client) PatchWithParams(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
 	return c.do(ctx, "PATCH", path, params, body, nil)
-}
-
-func (c *Client) PatchWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, nil, body, headers)
 }
 
 func (c *Client) PatchWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
@@ -721,13 +627,6 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 	}
 	fmt.Fprintf(os.Stderr, "\n(dry run - no request sent)\n")
 	return json.RawMessage(`{"dry_run": true}`), 0, nil
-}
-
-func (c *Client) ConfiguredTimeout() time.Duration {
-	if c.HTTPClient != nil && c.HTTPClient.Timeout > 0 {
-		return c.HTTPClient.Timeout
-	}
-	return 60 * time.Second
 }
 
 func (c *Client) authHeader(ctx context.Context) (string, error) {
