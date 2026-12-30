@@ -6,6 +6,8 @@ package cli
 import (
 	"io"
 	"testing"
+
+	"github.com/johnnyrobot/laccd-class-search-cli/internal/laccd"
 )
 
 // TestNovelScheduleBuildHelpWires smoke-tests that the schedule build command
@@ -22,28 +24,30 @@ func TestNovelScheduleBuildHelpWires(t *testing.T) {
 	}
 }
 
-// TestNovelScheduleBuildBehavior is the placeholder for table-driven tests of
-// the schedule build command's actual behavior. Replace the t.Skip with
-// real cases — reviewers will flag a shipped t.Skip.
-//
-// Suggested shape:
-//
-//	func TestNovelScheduleBuildBehavior(t *testing.T) {
-//	    cases := []struct {
-//	        name  string
-//	        input ...
-//	        want  ...
-//	    }{
-//	        // {name: "...", input: ..., want: ...},
-//	    }
-//	    for _, tc := range cases {
-//	        tc := tc
-//	        t.Run(tc.name, func(t *testing.T) {
-//	            t.Parallel()
-//	            // assertions here
-//	        })
-//	    }
-//	}
 func TestNovelScheduleBuildBehavior(t *testing.T) {
-	t.Skip("TODO: implement table-driven tests for schedule build")
+	for _, tc := range []struct {
+		name, first, second string
+		wantConflict        bool
+	}{
+		{"overlap", "MoWe 8:00AM - 9:10AM", "MoWe 9:00AM - 10:00AM", true},
+		{"different days", "MoWe 8:00AM - 9:10AM", "TuTh 9:00AM - 10:00AM", false},
+		{"unknown time", "TBA", "MoWe 9:00AM - 10:00AM", false},
+		{"touching", "MoWe 8:00AM - 9:00AM", "MoWe 9:00AM - 10:00AM", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := detectConflicts([]laccd.Section{
+				{ClassNbr: "123", Course: "TEST 1", Section: "A", DaysTimes: tc.first},
+				{ClassNbr: "456", Course: "TEST 2", Section: "B", DaysTimes: tc.second},
+			})
+			if !tc.wantConflict {
+				if len(got) != 0 {
+					t.Fatalf("unexpected conflicts: %+v", got)
+				}
+				return
+			}
+			if len(got) != 1 || (got[0].Days != "MoWe" && got[0].Days != "WeMo") {
+				t.Fatalf("want one Monday and Wednesday conflict, got %+v", got)
+			}
+		})
+	}
 }

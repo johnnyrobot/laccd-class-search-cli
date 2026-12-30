@@ -5,7 +5,11 @@ package cli
 
 import (
 	"io"
+	"slices"
 	"testing"
+	"time"
+
+	"github.com/johnnyrobot/laccd-class-search-cli/internal/store"
 )
 
 // TestNovelChangedHelpWires smoke-tests that the changed command
@@ -22,28 +26,27 @@ func TestNovelChangedHelpWires(t *testing.T) {
 	}
 }
 
-// TestNovelChangedBehavior is the placeholder for table-driven tests of
-// the changed command's actual behavior. Replace the t.Skip with
-// real cases — reviewers will flag a shipped t.Skip.
-//
-// Suggested shape:
-//
-//	func TestNovelChangedBehavior(t *testing.T) {
-//	    cases := []struct {
-//	        name  string
-//	        input ...
-//	        want  ...
-//	    }{
-//	        // {name: "...", input: ..., want: ...},
-//	    }
-//	    for _, tc := range cases {
-//	        tc := tc
-//	        t.Run(tc.name, func(t *testing.T) {
-//	            t.Parallel()
-//	            // assertions here
-//	        })
-//	    }
-//	}
 func TestNovelChangedBehavior(t *testing.T) {
-	t.Skip("TODO: implement table-driven tests for changed")
+	cutoff := time.Unix(100, 0)
+	before := store.SeatSnapshot{ClassNbr: "123", Status: "Open", ObservedAt: cutoff.Add(-time.Minute)}
+	after := func(status string) store.SeatSnapshot {
+		return store.SeatSnapshot{ClassNbr: "123", Status: status, ObservedAt: cutoff.Add(time.Minute)}
+	}
+	for _, tc := range []struct {
+		name  string
+		snaps []store.SeatSnapshot
+		want  changedResult
+	}{
+		{"dropped", []store.SeatSnapshot{before}, changedResult{Dropped: []string{"123"}}},
+		{"added", []store.SeatSnapshot{after("Open")}, changedResult{Added: []string{"123"}}},
+		{"closed", []store.SeatSnapshot{before, after("Closed")}, changedResult{StatusChanges: []statusFlip{{ClassNbr: "123", From: "Open", To: "Closed"}}}},
+		{"case only", []store.SeatSnapshot{before, after("open")}, changedResult{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := diffSnapshots(tc.snaps, cutoff)
+			if !slices.Equal(got.Added, tc.want.Added) || !slices.Equal(got.Dropped, tc.want.Dropped) || !slices.Equal(got.StatusChanges, tc.want.StatusChanges) {
+				t.Fatalf("diffSnapshots = %+v, want %+v", got, tc.want)
+			}
+		})
+	}
 }
