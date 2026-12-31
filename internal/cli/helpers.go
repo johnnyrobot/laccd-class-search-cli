@@ -24,8 +24,6 @@ import (
 
 var As = errors.As
 
-const paginatedGetMaxPages = 100
-
 // noColor is set by the --no-color flag
 var noColor bool
 
@@ -779,10 +777,6 @@ func prioritizeFields(item map[string]any, includeComplex bool) []string {
 	// "BuildingName" → last segment "name" → tier 0... but we want to avoid this.
 	// Solution: exact match on the full lowered name OR suffix segment match,
 	// with a penalty for compound names that have a non-identity prefix.
-	type pattern struct {
-		word string
-		tier int
-	}
 	// Exact matches (full field name, case-insensitive) — highest confidence
 	exactMatches := map[string]int{
 		"id": 0, "name": 0, "title": 0, "slug": 0, "key": 0,

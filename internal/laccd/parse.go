@@ -40,7 +40,6 @@ var (
 	// PeopleSoft double-quotes <option value="..."> and omits </option> close
 	// tags, so the label is captured up to the next tag rather than </option>.
 	optionRE  = regexp.MustCompile(`(?s)<option[^>]*value=["']([^"']*)["'][^>]*>([^<]*)`)
-	hiddenRE  = regexp.MustCompile(`<input\b[^>]*type='hidden'[^>]*>`)
 	overCapRE = regexp.MustCompile(`(?i)will return over \d+ classes`)
 )
 

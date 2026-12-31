@@ -34,13 +34,6 @@ var sqliteDriverInit struct {
 	done bool
 }
 
-// validIdentifierRE pins ListField's `field` argument to a safe SQL
-// identifier shape before any Sprintf interpolation. Matches what
-// pragma_table_info implicitly enforces on the primary path, so the
-// fallback path inherits the same defense without depending on whether
-// the parent's typed domain table exists at the moment of the lookup.
-var validIdentifierRE = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
-
 // IsUUID returns true if the input looks like a UUID.
 func IsUUID(s string) bool {
 	return uuidPattern.MatchString(s)
