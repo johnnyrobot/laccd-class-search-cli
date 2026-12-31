@@ -40,7 +40,6 @@ var (
 	// PeopleSoft double-quotes <option value="..."> and omits </option> close
 	// tags, so the label is captured up to the next tag rather than </option>.
 	optionRE  = regexp.MustCompile(`(?s)<option[^>]*value=["']([^"']*)["'][^>]*>([^<]*)`)
-	hiddenRE  = regexp.MustCompile(`<input\b[^>]*type='hidden'[^>]*>`)
 	overCapRE = regexp.MustCompile(`(?i)will return over \d+ classes`)
 )
 
@@ -359,27 +358,6 @@ func ParseSubjects(html string) []Subject {
 		seen[code] = true
 		name := elementText(html, "SUBJECT_TBL_DESCRFORMAL$"+idx)
 		out = append(out, Subject{Code: code, Name: name, CCN: strings.Contains(name, "(CCN)")})
-	}
-	return out
-}
-
-// ParseHiddenInputs collects every hidden form field on a page into a map,
-// keyed by name. Used to thread ICSID/ICStateNum and the rest of the form
-// state into a section-detail ICAction POST.
-func ParseHiddenInputs(html string) map[string]string {
-	out := map[string]string{}
-	nameRE := regexp.MustCompile(`name='([^']*)'`)
-	valRE := regexp.MustCompile(`value='([^']*)'`)
-	for _, tag := range hiddenRE.FindAllString(html, -1) {
-		nm := nameRE.FindStringSubmatch(tag)
-		if nm == nil {
-			continue
-		}
-		val := ""
-		if vm := valRE.FindStringSubmatch(tag); vm != nil {
-			val = vm[1]
-		}
-		out[nm[1]] = val
 	}
 	return out
 }

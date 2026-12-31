@@ -12,6 +12,8 @@ Created by [@johnnyrobot](https://github.com/johnnyrobot).
 
 `laccd-class-search-pp-cli` is all you need. The separate `laccd-class-search-pp-mcp` server is only for chat apps that can't run shell commands — see [Use with Claude Desktop](#use-with-claude-desktop).
 
+This code was printed once by CLI Printing Press 4.25.0 and is now maintained by hand.
+
 ### Go install
 
 Requires Go 1.26.4 or newer:

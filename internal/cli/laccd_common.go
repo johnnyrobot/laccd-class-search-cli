@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"sort"
 	"strings"
 	"time"
 
@@ -309,32 +308,6 @@ func missingMirrorHint(cmd *cobra.Command, flags *rootFlags, scope string) {
 	if flags.asJSON || flags.agent {
 		fmt.Fprintln(cmd.OutOrStdout(), "[]")
 	}
-}
-
-// dedupeStrings returns the unique values preserving first-seen order.
-func dedupeStrings(in []string) []string {
-	seen := map[string]bool{}
-	var out []string
-	for _, v := range in {
-		if v == "" || seen[v] {
-			continue
-		}
-		seen[v] = true
-		out = append(out, v)
-	}
-	return out
-}
-
-// sortColleges returns the college codes in canonical order for deterministic
-// cross-college output.
-func sortedCollegeCodes(codes []string) []string {
-	order := map[string]int{}
-	for i, c := range laccd.CollegeCodes() {
-		order[c] = i
-	}
-	out := append([]string(nil), codes...)
-	sort.SliceStable(out, func(i, j int) bool { return order[out[i]] < order[out[j]] })
-	return out
 }
 
 // parseSinceDuration parses a --since value (7d, 24h, 1w) into a cutoff time.
