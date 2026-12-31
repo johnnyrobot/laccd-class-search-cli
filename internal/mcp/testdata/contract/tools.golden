@@ -1,0 +1,16 @@
+tool ccn | args=agent,args,college,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,term,timeout,yes | required=
+tool changed | args=agent,college,compact,config,csv,data-source,db,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,since,subject,term,timeout,yes | required=
+tool colleges | args=agent,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=
+tool compare_colleges | args=agent,catalog,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,subject,term,timeout,yes | required=
+tool context | args= | required=
+tool import | args=agent,args,batch-size,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,input,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=input
+tool schedule | args=agent,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=
+tool schedule_build | args=agent,args,compact,config,csv,data-source,db,deliver,dry-run,home,human-friendly,ics,ics-file,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=
+tool section | args=agent,args,catalog,college,compact,config,csv,data-source,db,deliver,dry-run,home,human-friendly,ics,ics-file,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,subject,term,timeout,yes | required=
+tool sections_search | args=catalog,college,subject,term | required=college,subject,term
+tool sql | args=query | required=query
+tool subjects | args=agent,college,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,term,timeout,yes | required=
+tool terms | args=agent,college,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=
+tool watch | args=agent,args,catalog,college,compact,config,csv,data-source,db,deliver,dry-run,home,human-friendly,idempotent,interval,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,subject,term,timeout,watch,yes | required=
+tool workflow | args=agent,compact,config,csv,data-source,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=
+tool workflow_status | args=agent,compact,config,csv,data-source,db,deliver,dry-run,home,human-friendly,idempotent,json,max-age,no-cache,no-color,no-input,plain,profile,quiet,rate-limit,select,timeout,yes | required=

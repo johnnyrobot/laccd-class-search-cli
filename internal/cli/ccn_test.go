@@ -22,28 +22,23 @@ func TestNovelCcnHelpWires(t *testing.T) {
 	}
 }
 
-// TestNovelCcnBehavior is the placeholder for table-driven tests of
-// the ccn command's actual behavior. Replace the t.Skip with
-// real cases — reviewers will flag a shipped t.Skip.
-//
-// Suggested shape:
-//
-//	func TestNovelCcnBehavior(t *testing.T) {
-//	    cases := []struct {
-//	        name  string
-//	        input ...
-//	        want  ...
-//	    }{
-//	        // {name: "...", input: ..., want: ...},
-//	    }
-//	    for _, tc := range cases {
-//	        tc := tc
-//	        t.Run(tc.name, func(t *testing.T) {
-//	            t.Parallel()
-//	            // assertions here
-//	        })
-//	    }
-//	}
 func TestNovelCcnBehavior(t *testing.T) {
-	t.Skip("TODO: implement table-driven tests for ccn")
+	for _, tc := range []struct {
+		catalog string
+		want    bool
+	}{
+		{"C1000", true},
+		{"c1000", true},
+		{" C101 ", true},
+		{"101", false},
+		{"C10", false},
+		{"C10000", false},
+		{"1C100", false},
+	} {
+		t.Run(tc.catalog, func(t *testing.T) {
+			if got := isCCNCatalog(tc.catalog); got != tc.want {
+				t.Errorf("isCCNCatalog(%q) = %v, want %v", tc.catalog, got, tc.want)
+			}
+		})
+	}
 }

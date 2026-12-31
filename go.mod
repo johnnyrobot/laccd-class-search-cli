@@ -2,7 +2,7 @@ module github.com/johnnyrobot/laccd-class-search-cli
 
 go 1.26
 
-toolchain go1.26.5
+toolchain go1.27.5
 
 require (
 	github.com/pelletier/go-toml/v2 v2.2.4
